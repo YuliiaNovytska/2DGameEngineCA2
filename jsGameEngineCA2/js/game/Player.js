@@ -21,6 +21,10 @@ class Player extends GameObject
         this.leftPressed = false;
         this.rightPressed = false;
         this.spacePressed = false;
+        
+        this.tag = "player";
+        this.score = 0;
+        this.lives = 3;
     }
 
     update(deltaTime)
