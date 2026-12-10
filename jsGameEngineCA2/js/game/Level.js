@@ -6,6 +6,7 @@ import Enemy from "./Enemy.js";
 import Collectible from "./Collectible.js";
 import ParticleSystem from "../engine/particleSystem.js"
 import PlayerUI from "./PlayerUI.js"
+import LoadingScreen from "./LoadingScreen.js";
 
 class Level extends Game 
 {
@@ -51,9 +52,12 @@ class Level extends Game
     update()
     {
         super.update();
-        this.updateEnemySpawn(this.deltaTime);
+        
         this.updateBullets();
         this.checkBulletEnemyCollisions();
+        
+        this.updateEnemySpawn(this.deltaTime);
+        this.checkEnemyReachedBottom();
         
         this.updateCollectibleSpawn(this.deltaTime);
         this.checkBulletCollectibleCollisions();
@@ -135,6 +139,28 @@ class Level extends Game
         this.addGameObject(enemy);
     }
     
+    checkEnemyReachedBottom()
+    {
+        for (let i = this.enemies.length - 1; i >= 0; i--)
+        {
+            const enemy = this.enemies[i];
+            if (enemy.y + enemy.height >= this.player.y)
+            {
+                this.player.lives -= 1;
+                this.removeGameObject(enemy);
+                this.enemies.splice(i, 1);
+
+                const ps = new ParticleSystem (enemy.x, enemy.y, 'red', 20, 1, 0.5);
+                this.addGameObject(ps);
+                
+                if (this.player.lives <= 0)
+                {
+                    gameOver();
+                }
+            }
+        }
+    }
+    
     checkBulletCollectibleCollisions() 
     {
         for (let i = this.bullets.length - 1; i >= 0; i--) 
@@ -177,6 +203,13 @@ class Level extends Game
         this.collectibles.push(collectible);
         this.addGameObject(collectible);
     }
+    
+    gameOver()
+    {
+        const loadingScreen = new LoadingScreen(this.canvas.id);
+        loadingScreen.start();
+    }
+
 }
 
 export default Level;
