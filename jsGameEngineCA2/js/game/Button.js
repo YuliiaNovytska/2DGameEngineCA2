@@ -1,5 +1,5 @@
 import GameObject from "../engine/gameObject.js"
-import Level from "./level.js"
+import Level from "./Level.js"
 import Renderer from "../engine/renderer.js"
 
 class Button extends GameObject

@@ -7,6 +7,8 @@ import Collectible from "./Collectible.js";
 import ParticleSystem from "../engine/particleSystem.js"
 import PlayerUI from "./PlayerUI.js"
 import LoadingScreen from "./LoadingScreen.js";
+import Totem from "./Totem.js"
+import Button from "./Button.js"
 
 class Level extends Game 
 {
@@ -35,6 +37,35 @@ class Level extends Game
         this.collectibles = [];
         this.collectibleSpawnTimer = 0;
         this.collectibleSpawnInterval = 10;
+        
+        let pauseButton = new Button (this.canvas.width-120, 10, 100, 20, "black", "Pause");
+        this.addGameObject(pauseButton);
+        
+        this.isGameOver = false;
+                
+        const totemSize = 80;
+        const offsetX = (this.cellSize - totemSize) / 2;
+        const offsetY = (this.cellSize - totemSize) / 2;
+        
+        this.totems = [
+                        new Totem(0 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(1 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(2 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(3 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(4 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(5 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(6 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(7 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(8 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(9 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(10 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                      ];
+        
+        for (const t of this.totems)
+        {
+            this.addGameObject(t);
+        }
+        
     }
 
     draw() 
@@ -55,6 +86,7 @@ class Level extends Game
         
         this.updateBullets();
         this.checkBulletEnemyCollisions();
+        this.checkBulletTotemCollisions();
         
         this.updateEnemySpawn(this.deltaTime);
         this.checkEnemyReachedBottom();
@@ -123,6 +155,43 @@ class Level extends Game
             }
         }
     }
+    
+    checkBulletTotemCollisions() 
+    {
+        for (let i = this.bullets.length - 1; i >= 0; i--) 
+        {
+            const bullet = this.bullets[i];
+
+            for (let j = this.totems.length - 1; j >= 0; j--) 
+            {
+                const totem = this.totems[j];
+                if (bullet.x < totem.x + totem.width &&
+                    bullet.x + bullet.width > totem.x &&
+                    bullet.y < totem.y + totem.height &&
+                    bullet.y + bullet.height > totem.y) 
+                {
+                    this.bullets.splice(i, 1);
+                    
+                    totem.health -= 1;
+                    const ps = new ParticleSystem (totem.x, totem.y, 'purple', 20, 1, 0.5);
+                    this.addGameObject(ps);
+                                        
+                    if (totem.health <= 0)
+                    {
+                        this.removeGameObject(totem);
+                        this.totems.splice(j, 1);
+                        this.player.lives -= 1;
+                        if (this.player.lives <= 0)
+                        {
+                            this.gameOver();
+                        }
+                    }
+                    break;
+                }
+                
+            }
+        }
+    }
 
     spawnEnemy() 
     {
@@ -155,7 +224,7 @@ class Level extends Game
                 
                 if (this.player.lives <= 0)
                 {
-                    gameOver();
+                    this.gameOver();
                 }
             }
         }
@@ -206,10 +275,10 @@ class Level extends Game
     
     gameOver()
     {
+        this.stop();
         const loadingScreen = new LoadingScreen(this.canvas.id);
         loadingScreen.start();
     }
-
 }
 
 export default Level;

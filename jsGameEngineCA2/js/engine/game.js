@@ -49,6 +49,11 @@ class Game {
     this.isRunning = true;
     requestAnimationFrame((timestamp) => this.gameLoop(timestamp));
   }
+  
+  stop() 
+  {
+    this.isRunning = false;
+  }
 
   // The main game loop, which is called once per frame.
   gameLoop(currentFrameTime) {
@@ -56,6 +61,14 @@ class Game {
     this.deltaTime = (currentFrameTime - this.lastFrameTime) / 1000;
     // Update the last frame time.
     this.lastFrameTime = currentFrameTime;
+
+
+
+    if (!this.isRunning) 
+    {
+        return;
+    }
+
 
     // Update all game objects and the camera.
     if(this.lastFrameTime!=0)
