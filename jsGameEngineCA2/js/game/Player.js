@@ -3,13 +3,14 @@ import Renderer from "../engine/renderer.js";
 import Input from "../engine/input.js";
 import Physics from "../engine/physics.js";
 import Bullet from "./Bullet.js";
+import {Images} from "../engine/resources.js"
 
 class Player extends GameObject
 {
     constructor(x, y, img = null)
     {
         super(x, y);
-        this.addComponent(new Renderer("black", 50, 50, img));
+        this.addComponent(new Renderer("white", 50, 50, img));
         this.addComponent(new Input());
         this.addComponent(new Physics({ x: 0, y: 0 }, { x: 0, y: 0 }));
  

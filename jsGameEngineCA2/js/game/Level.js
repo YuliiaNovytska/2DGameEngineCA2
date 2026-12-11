@@ -10,6 +10,7 @@ import LoadingScreen from "./LoadingScreen.js";
 import Totem from "./Totem.js"
 import Bomb from "./Bomb.js"
 import Button from "./Button.js"
+import {Images} from "../engine/resources.js"
 
 class Level extends Game 
 {
@@ -25,7 +26,7 @@ class Level extends Game
  
         this.player = new Player(5 * this.cellSize + offset, (this.rowsNum - 1) * this.cellSize + offset, null);
         this.addGameObject(this.player);
-        this.addGameObject(new PlayerUI(10,10));
+        this.addGameObject(new PlayerUI(850,860));
         this.camera.target = this.player;
         this.camera.confiner = new Confiner(0, this.canvas.height, 3000, this.canvas.height);
 
@@ -48,22 +49,23 @@ class Level extends Game
         
         this.isGameOver = false;
                 
-        const totemSize = 80;
-        const offsetX = (this.cellSize - totemSize) / 2;
-        const offsetY = (this.cellSize - totemSize) / 2;
+        const totemW = 120;
+        const totemH = 65;
+        const offsetX = (this.cellSize - totemW) / 2;
+        const offsetY = (this.cellSize - totemW) / 2 - 25;
         
         this.totems = [
-                        new Totem(0 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(1 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(2 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(3 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(4 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(5 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(6 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(7 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(8 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(9 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
-                        new Totem(10 * this.cellSize + offsetX, offsetY, totemSize, totemSize/4, "purple", null),
+                        new Totem(0 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(1 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(2 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(3 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(4 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(5 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(6 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(7 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(8 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(9 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
+                        new Totem(10 * this.cellSize + offsetX, offsetY, totemW, totemH, "purple", Images.totem),
                       ];
         
         for (const t of this.totems)
@@ -165,6 +167,8 @@ class Level extends Game
                     enemy.health -= 1;
                     if (enemy.health <= 0)
                     {
+                        const ps = new ParticleSystem (enemy.x + 50, enemy.y + 50, 'red', 20, 1, 0.5);
+                        this.addGameObject(ps);
                         this.removeGameObject(enemy);
                         this.enemies.splice(j, 1);
                     }
@@ -196,10 +200,8 @@ class Level extends Game
                     {
                         this.enemySpawnInterval -= 0.1;
                     }
-                    
-                    const ps = new ParticleSystem (totem.x, totem.y, 'purple', 20, 1, 0.5);
+                    const ps = new ParticleSystem (totem.x + 50, totem.y + 20, 'green', 20, 1, 0.5);
                     this.addGameObject(ps);
-                                        
                     if (totem.health <= 0)
                     {
                         this.removeGameObject(totem);
@@ -232,7 +234,7 @@ class Level extends Game
                     bullet.y + bullet.height > collectible.y) 
                 {
                     this.bullets.splice(i, 1);
-                    const ps = new ParticleSystem (collectible.x, collectible.y, 'yellow', 20, 1, 0.5);
+                    const ps = new ParticleSystem (collectible.x + 20, collectible.y + 10, 'gold', 20, 1, 0.5);
                     this.addGameObject(ps);
                     this.player.score += 10;
                     if (this.player.score % 50 == 0)
@@ -262,7 +264,7 @@ class Level extends Game
                 {
                     this.bullets.splice(i, 1);
                     //constructor(x, y, color, count, lifeDuration, emitDuration)
-                    const ps = new ParticleSystem (bomb.x, bomb.y, 'brown', 100, 1, 3);
+                    const ps = new ParticleSystem (bomb.x, bomb.y, 'black', 100, 1, 3);
                     this.addGameObject(ps);
                     this.removeGameObject(bomb);
                     this.player.lives -=1;
@@ -287,7 +289,7 @@ class Level extends Game
                 this.removeGameObject(enemy);
                 this.enemies.splice(i, 1);
 
-                const ps = new ParticleSystem (enemy.x, enemy.y, 'orange', 20, 1, 0.5);
+                const ps = new ParticleSystem (enemy.x, enemy.y, 'red', 20, 1, 0.5);
                 this.addGameObject(ps);
                 
                 if (this.player.lives <= 0)
@@ -313,13 +315,15 @@ class Level extends Game
             const col = Math.floor(Math.random() * this.colsNum);
             const fastEnemy = Math.random() < 0.4;
 
-            let enemySize = 60;
+            let enemySize = 100;
             let enemyColor = 'red';
+            let enemyImg = Images.bigEnemy;
 
             if (fastEnemy) 
             {
-                enemySize = 40;
+                enemySize = 80;
                 enemyColor = 'crimson';
+                enemyImg = Images.smallEnemy;
             }
 
             const offsetX = (this.cellSize - enemySize) / 2;
@@ -327,7 +331,7 @@ class Level extends Game
             const x = col * this.cellSize + offsetX;
             const y = offsetY;
             
-            const enemy = new Enemy(x, y, enemySize, enemySize, enemyColor, null);
+            const enemy = new Enemy(x, y, enemySize, enemySize, enemyColor, enemyImg);
 
             if (fastEnemy) 
             {
@@ -350,14 +354,14 @@ class Level extends Game
         const col = Math.floor(Math.random() * this.colsNum);
         const row = Math.floor(Math.random() * (this.rowsNum - 1));
         
-        const collectibleSize = 35;
+        const collectibleSize = 65;
         const offsetX = (this.cellSize - collectibleSize) / 2;
         const offsetY = (this.cellSize - collectibleSize) / 2;
 
         const x = col * this.cellSize + offsetX;
         const y = row * this.cellSize + offsetY;
 
-        const collectible = new Collectible(x, y, collectibleSize, collectibleSize, "gold", null);
+        const collectible = new Collectible(x, y, collectibleSize, collectibleSize, "gold", Images.collectible);
         this.collectibles.push(collectible);
         this.addGameObject(collectible);
     }
@@ -367,14 +371,14 @@ class Level extends Game
         const col = Math.floor(Math.random() * this.colsNum);
         const row = Math.floor(Math.random() * (this.rowsNum - 1));
         
-        const bombSize = 45;
+        const bombSize = 75;
         const offsetX = (this.cellSize - bombSize) / 2;
         const offsetY = (this.cellSize - bombSize) / 2;
 
         const x = col * this.cellSize + offsetX;
         const y = row * this.cellSize + offsetY;
 
-        const bomb = new Bomb(x, y, bombSize, bombSize, "brown", null);
+        const bomb = new Bomb(x, y, bombSize, bombSize, "black", Images.bomb);
         bomb.lifeTime = 9;
         this.bombs.push(bomb);
         this.addGameObject(bomb);

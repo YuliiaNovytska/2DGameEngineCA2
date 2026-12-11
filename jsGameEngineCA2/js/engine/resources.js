@@ -1,11 +1,11 @@
 // Create an Images object to hold the Image instances for the player and the enemy.
 const Images = {
   player: new Image(), // The Image instance for the player.
-  enemy: new Image(),
   collectible: new Image(),// The Image instance for the enemy.
-  tile: new Image(),
-  checkpoint: new Image(),
-  projectile: new Image()
+  bomb: new Image(),
+  bigEnemy: new Image(),
+  smallEnemy: new Image(),
+  totem: new Image(),
 };
 
 // Create an AudioFiles object to hold the file paths of the audio resources.
@@ -16,13 +16,13 @@ const AudioFiles = {
 };
 
 // Set the source of the player image.
-Images.player.src = './resources/images/player/Santa.png'; // Update the image path
-Images.tile.src = './resources/images/GrassMid.png';
-Images.checkpoint.src = "./resources/images/Loli.png";
-Images.projectile.src = "./resources/images/Loli.png";
+Images.player.src = './resources/images/player/player.png'; // Update the image path
+Images.bomb.src = './resources/images/player/bomb.png';
 
 // Set the source of the enemy image.
-Images.enemy.src = './resources/images/enemy/enemy.png'; // Update the image path
-Images.collectible.src = "./resources/images/collectible/star.png";
+Images.smallEnemy.src = './resources/images/enemy/smallEnemy.png'; // Update the image path
+Images.bigEnemy.src = './resources/images/enemy/bigEnemy.png';
+Images.collectible.src = "./resources/images/collectible/CoinSprite.png";
+Images.totem.src = "./resources/images/player/totem.png";
 // Export the Images and AudioFiles objects so they can be imported and used in other modules.
 export { Images, AudioFiles };
