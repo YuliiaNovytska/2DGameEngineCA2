@@ -50,16 +50,17 @@ class Button extends GameObject
                 const level = new Level(this.game.canvas.id);
                 level.start();
             }
-            if(this.text === "Pause")
+            if (this.text === "Pause")
             {
-                this.game.pauseGame();
-                if(this.game.pause)
+                if (this.game.pause)
                 {
-                    this.game.audioManager.PauseSound("bgm");
+                    this.game.pause = false;
+                    this.game.audioManager.PlaySound("bgm");
                 }
                 else
                 {
-                    this.game.audioManager.PlaySound("bgm");
+                    this.game.pause = true;
+                    this.game.audioManager.PauseSound("bgm");
                 }
             }
         }

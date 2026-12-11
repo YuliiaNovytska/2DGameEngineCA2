@@ -8,6 +8,7 @@ import ParticleSystem from "../engine/particleSystem.js"
 import PlayerUI from "./PlayerUI.js"
 import LoadingScreen from "./LoadingScreen.js";
 import Totem from "./Totem.js"
+import Bomb from "./Bomb.js"
 import Button from "./Button.js"
 
 class Level extends Game 
@@ -31,12 +32,16 @@ class Level extends Game
         this.bullets = [];
         
         this.enemies = [];
-        this.enemySpawnInterval = 4;
+        this.enemySpawnInterval = 3;
         this.enemySpawnTimer = 0;
         
         this.collectibles = [];
         this.collectibleSpawnTimer = 0;
         this.collectibleSpawnInterval = 10;
+        
+        this.bombs = [];
+        this.bombSpawnTimer = 0;
+        this.bombSpawnInterval = 20;
         
         let pauseButton = new Button(this.canvas.width - 120, 830, 100, 50, "gray", "Pause");
         this.addGameObject(pauseButton);
@@ -92,6 +97,10 @@ class Level extends Game
         
         this.updateCollectibleSpawn(this.deltaTime);
         this.checkBulletCollectibleCollisions();
+        
+        this.updateBombSpawn(this.deltaTime);
+        this.checkBulletBombCollisions();
+        this.removeBomb(this.deltaTime);
     }
 
     updateEnemySpawn(deltaTime) 
@@ -125,6 +134,16 @@ class Level extends Game
         {
             this.collectibleSpawnTimer = 0;
             this.spawnCollectible();
+        }
+    }
+    
+    updateBombSpawn(deltaTime) 
+    {
+        this.bombSpawnTimer += deltaTime;
+        if (this.bombSpawnTimer >= this.bombSpawnInterval) 
+        {
+            this.bombSpawnTimer = 0;
+            this.spawnBomb();
         }
     }
 
@@ -173,9 +192,9 @@ class Level extends Game
                     
                     totem.health -= 1;
                     
-                    if (this.enemySpawnInterval > 0.4)
+                    if (this.enemySpawnInterval > 0.2)
                     {
-                        this.enemySpawnInterval -= 0.2;
+                        this.enemySpawnInterval -= 0.1;
                     }
                     
                     const ps = new ParticleSystem (totem.x, totem.y, 'purple', 20, 1, 0.5);
@@ -218,10 +237,40 @@ class Level extends Game
                     this.player.score += 10;
                     if (this.player.score % 50 == 0)
                     {
-                        this.player.lives +=1;
+                        this.player.lives += 1;
                     }
                     this.removeGameObject(collectible);
                     this.collectibles.splice(j, 1);
+                }
+            }
+        }
+    }
+    
+    checkBulletBombCollisions()
+    {
+        for (let i = this.bullets.length - 1; i >= 0; i--) 
+        {
+            const bullet = this.bullets[i];
+
+            for (let j = this.bombs.length - 1; j >= 0; j--) 
+            {
+                const bomb = this.bombs[j];
+                if (bullet.x < bomb.x + bomb.width &&
+                    bullet.x + bullet.width > bomb.x &&
+                    bullet.y < bomb.y + bomb.height &&
+                    bullet.y + bullet.height > bomb.y) 
+                {
+                    this.bullets.splice(i, 1);
+                    //constructor(x, y, color, count, lifeDuration, emitDuration)
+                    const ps = new ParticleSystem (bomb.x, bomb.y, 'brown', 100, 1, 3);
+                    this.addGameObject(ps);
+                    this.removeGameObject(bomb);
+                    this.player.lives -=1;
+                    if (this.player.lives <= 0)
+                    {
+                        this.gameOver();
+                    }
+                    this.bombs.splice(j, 1);
                 }
             }
         }
@@ -232,7 +281,7 @@ class Level extends Game
         for (let i = this.enemies.length - 1; i >= 0; i--)
         {
             const enemy = this.enemies[i];
-            if (enemy.y + enemy.height >= this.player.y)
+            if (enemy.y + enemy.height >= this.player.y + 20)
             {
                 this.player.lives -= 1;
                 this.removeGameObject(enemy);
@@ -251,34 +300,49 @@ class Level extends Game
     
     spawnEnemy() 
     {
-        const col = Math.floor(Math.random() * this.colsNum);
+        let spawnNum = 1;
         
-        const fastEnemy = Math.random() < 0.4;
-        
-        let enemySize = 60;
-        let enemyColor = 'red';
-        
-        if (fastEnemy) 
+        if (this.player.score != 0 && this.player.score % 100 == 0)
         {
-            enemySize = 40;
-            enemyColor = 'crimson';
+            spawnNum = Math.floor(Math.random() * 2) + 1;
         }
         
-        const offsetX = (this.cellSize - enemySize) / 2;
-        const offsetY = (this.cellSize - enemySize) / 2;
-        const x = col * this.cellSize + offsetX;
-        const y = offsetY;
+        for (let i = 0; i < spawnNum; i++)
+        {
+            
+            const col = Math.floor(Math.random() * this.colsNum);
+            const fastEnemy = Math.random() < 0.4;
 
-        const enemy = new Enemy(x, y, enemySize, enemySize, enemyColor, null);
-        
-        if (fastEnemy) 
-        {
-            enemy.health = 3;
-            enemy.speed = 120;
+            let enemySize = 60;
+            let enemyColor = 'red';
+
+            if (fastEnemy) 
+            {
+                enemySize = 40;
+                enemyColor = 'crimson';
+            }
+
+            const offsetX = (this.cellSize - enemySize) / 2;
+            const offsetY = (this.cellSize - enemySize) / 2;
+            const x = col * this.cellSize + offsetX;
+            const y = offsetY;
+            
+            const enemy = new Enemy(x, y, enemySize, enemySize, enemyColor, null);
+
+            if (fastEnemy) 
+            {
+                enemy.health = 3;
+                enemy.speed = 120;
+            }
+
+            if (this.player.score % 30 == 0)
+            {
+                enemy.speed += 12;
+            }
+
+            this.enemies.push(enemy);
+            this.addGameObject(enemy);
         }
-        
-        this.enemies.push(enemy);
-        this.addGameObject(enemy);
     }
     
     spawnCollectible() 
@@ -296,6 +360,39 @@ class Level extends Game
         const collectible = new Collectible(x, y, collectibleSize, collectibleSize, "gold", null);
         this.collectibles.push(collectible);
         this.addGameObject(collectible);
+    }
+    
+    spawnBomb() 
+    {
+        const col = Math.floor(Math.random() * this.colsNum);
+        const row = Math.floor(Math.random() * (this.rowsNum - 1));
+        
+        const bombSize = 45;
+        const offsetX = (this.cellSize - bombSize) / 2;
+        const offsetY = (this.cellSize - bombSize) / 2;
+
+        const x = col * this.cellSize + offsetX;
+        const y = row * this.cellSize + offsetY;
+
+        const bomb = new Bomb(x, y, bombSize, bombSize, "brown", null);
+        bomb.lifeTime = 9;
+        this.bombs.push(bomb);
+        this.addGameObject(bomb);
+    }
+    
+    removeBomb(deltaTime)
+    {
+        for (let i = this.bombs.length - 1; i >= 0; i--)
+        {
+            const bomb = this.bombs[i];
+            bomb.lifeTime -= deltaTime;
+
+            if (bomb.lifeTime <= 0)
+            {
+                this.removeGameObject(bomb);
+                this.bombs.splice(i, 1);
+            }
+        }
     }
     
     gameOver()
