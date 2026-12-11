@@ -25,12 +25,14 @@ class Button extends GameObject
     draw(ctx)
     {
         super.draw(ctx);
-        ctx.fillStyle=this.color;
+        ctx.fillStyle = this.color;
         ctx.fillRect(this.game.camera.x + this.x, this.game.camera.y + this.y, this.width, this.height );
+        
         ctx.textAlign = "center";
-        ctx.font = "20px serif";
+        ctx.textBaseline = "middle";
+        ctx.font = "25px serif";
         ctx.fillStyle= "white";
-        ctx.fillText(this.text, this.game.camera.x + this.x + this.width/2, this.game.camera.y + this.y + 15);
+        ctx.fillText(this.text, this.game.camera.x + this.x + this.width/2, this.game.camera.y + this.y + 25);
     }
     
     click(event)

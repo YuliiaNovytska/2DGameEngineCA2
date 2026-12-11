@@ -6,7 +6,7 @@ class LoadingScreen extends Game
     constructor(canvasId)
     {
         super(canvasId);
-        let startBtn = new Button(800, 400, 100, 30, 'blue', "Start");
+        let startBtn = new Button(800, 400, 200, 60, 'blue', "Start");
         this.addGameObject(startBtn);
         this.camera.target = startBtn;
     }

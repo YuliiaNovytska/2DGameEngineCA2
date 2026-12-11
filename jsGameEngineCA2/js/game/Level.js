@@ -38,7 +38,7 @@ class Level extends Game
         this.collectibleSpawnTimer = 0;
         this.collectibleSpawnInterval = 10;
         
-        let pauseButton = new Button (this.canvas.width-120, 10, 100, 20, "black", "Pause");
+        let pauseButton = new Button(this.canvas.width - 120, 830, 100, 50, "gray", "Pause");
         this.addGameObject(pauseButton);
         
         this.isGameOver = false;
@@ -65,7 +65,6 @@ class Level extends Game
         {
             this.addGameObject(t);
         }
-        
     }
 
     draw() 
@@ -145,7 +144,7 @@ class Level extends Game
                 {
                     this.bullets.splice(i, 1);
                     enemy.health -= 1;
-                    if (enemy.health < 0)
+                    if (enemy.health <= 0)
                     {
                         this.removeGameObject(enemy);
                         this.enemies.splice(j, 1);
@@ -173,6 +172,12 @@ class Level extends Game
                     this.bullets.splice(i, 1);
                     
                     totem.health -= 1;
+                    
+                    if (this.enemySpawnInterval > 0.4)
+                    {
+                        this.enemySpawnInterval -= 0.2;
+                    }
+                    
                     const ps = new ParticleSystem (totem.x, totem.y, 'purple', 20, 1, 0.5);
                     this.addGameObject(ps);
                                         
@@ -189,43 +194,6 @@ class Level extends Game
                     break;
                 }
                 
-            }
-        }
-    }
-
-    spawnEnemy() 
-    {
-        const col = Math.floor(Math.random() * this.colsNum);
-        const enemySize = 60;
-        const offsetX = (this.cellSize - enemySize) / 2;
-        const offsetY = (this.cellSize - enemySize) / 2;
-
-        const x = col * this.cellSize + offsetX;
-        const y = offsetY;
-
-        const enemy = new Enemy(x, y, enemySize, enemySize, null);
-        this.enemies.push(enemy);
-        this.addGameObject(enemy);
-    }
-    
-    checkEnemyReachedBottom()
-    {
-        for (let i = this.enemies.length - 1; i >= 0; i--)
-        {
-            const enemy = this.enemies[i];
-            if (enemy.y + enemy.height >= this.player.y)
-            {
-                this.player.lives -= 1;
-                this.removeGameObject(enemy);
-                this.enemies.splice(i, 1);
-
-                const ps = new ParticleSystem (enemy.x, enemy.y, 'red', 20, 1, 0.5);
-                this.addGameObject(ps);
-                
-                if (this.player.lives <= 0)
-                {
-                    this.gameOver();
-                }
             }
         }
     }
@@ -248,12 +216,69 @@ class Level extends Game
                     const ps = new ParticleSystem (collectible.x, collectible.y, 'yellow', 20, 1, 0.5);
                     this.addGameObject(ps);
                     this.player.score += 10;
-                    console.log(this.player.score);
+                    if (this.player.score % 50 == 0)
+                    {
+                        this.player.lives +=1;
+                    }
                     this.removeGameObject(collectible);
                     this.collectibles.splice(j, 1);
                 }
             }
         }
+    }
+    
+    checkEnemyReachedBottom()
+    {
+        for (let i = this.enemies.length - 1; i >= 0; i--)
+        {
+            const enemy = this.enemies[i];
+            if (enemy.y + enemy.height >= this.player.y)
+            {
+                this.player.lives -= 1;
+                this.removeGameObject(enemy);
+                this.enemies.splice(i, 1);
+
+                const ps = new ParticleSystem (enemy.x, enemy.y, 'orange', 20, 1, 0.5);
+                this.addGameObject(ps);
+                
+                if (this.player.lives <= 0)
+                {
+                    this.gameOver();
+                }
+            }
+        }
+    }
+    
+    spawnEnemy() 
+    {
+        const col = Math.floor(Math.random() * this.colsNum);
+        
+        const fastEnemy = Math.random() < 0.4;
+        
+        let enemySize = 60;
+        let enemyColor = 'red';
+        
+        if (fastEnemy) 
+        {
+            enemySize = 40;
+            enemyColor = 'crimson';
+        }
+        
+        const offsetX = (this.cellSize - enemySize) / 2;
+        const offsetY = (this.cellSize - enemySize) / 2;
+        const x = col * this.cellSize + offsetX;
+        const y = offsetY;
+
+        const enemy = new Enemy(x, y, enemySize, enemySize, enemyColor, null);
+        
+        if (fastEnemy) 
+        {
+            enemy.health = 3;
+            enemy.speed = 120;
+        }
+        
+        this.enemies.push(enemy);
+        this.addGameObject(enemy);
     }
     
     spawnCollectible() 
