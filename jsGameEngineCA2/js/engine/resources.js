@@ -1,6 +1,6 @@
 // Create an Images object to hold the Image instances for the player and the enemy.
 const Images = {
-  player: new Image(), // The Image instance for the player.
+  //player: new Image(), // The Image instance for the player.
   collectible: new Image(),// The Image instance for the enemy.
   bomb: new Image(),
   bigEnemy: new Image(),
@@ -16,7 +16,7 @@ const AudioFiles = {
 };
 
 // Set the source of the player image.
-Images.player.src = './resources/images/player/player.png'; // Update the image path
+//Images.player.src = './resources/images/player/player.png'; // Update the image path
 Images.bomb.src = './resources/images/player/bomb.png';
 
 // Set the source of the enemy image.

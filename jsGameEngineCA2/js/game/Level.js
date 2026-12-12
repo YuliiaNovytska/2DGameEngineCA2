@@ -26,7 +26,7 @@ class Level extends Game
  
         this.player = new Player(5 * this.cellSize + offset, (this.rowsNum - 1) * this.cellSize + offset, null);
         this.addGameObject(this.player);
-        this.addGameObject(new PlayerUI(850,860));
+        this.addGameObject(new PlayerUI(760, 860));
         this.camera.target = this.player;
         this.camera.confiner = new Confiner(0, this.canvas.height, 3000, this.canvas.height);
 
@@ -48,6 +48,8 @@ class Level extends Game
         this.addGameObject(pauseButton);
         
         this.isGameOver = false;
+        this.isVictory = false;
+        this.winScore = 500;
                 
         const totemW = 120;
         const totemH = 65;
@@ -78,6 +80,7 @@ class Level extends Game
     {
         this.camera.x = 0;
         this.camera.y = 0;
+        
         super.draw();
 
         for (let i = 0; i < this.bullets.length; i++) 
@@ -103,6 +106,8 @@ class Level extends Game
         this.updateBombSpawn(this.deltaTime);
         this.checkBulletBombCollisions();
         this.removeBomb(this.deltaTime);
+        
+        this.checkWinCondition();
     }
 
     updateEnemySpawn(deltaTime) 
@@ -164,7 +169,12 @@ class Level extends Game
                     bullet.y + bullet.height > enemy.y) 
                 {
                     this.bullets.splice(i, 1);
-                    enemy.health -= 1;
+                    if(this.player.score >= 120)
+                    {
+                        //this.totem.health +=1;
+                        this.player.damage = 2;
+                    }
+                    enemy.health -= this.player.damage;
                     if (enemy.health <= 0)
                     {
                         const ps = new ParticleSystem (enemy.x + 50, enemy.y + 50, 'red', 20, 1, 0.5);
@@ -311,7 +321,6 @@ class Level extends Game
         
         for (let i = 0; i < spawnNum; i++)
         {
-            
             const col = Math.floor(Math.random() * this.colsNum);
             const fastEnemy = Math.random() < 0.4;
 
@@ -401,9 +410,30 @@ class Level extends Game
     
     gameOver()
     {
+        if (this.isGameOver)
+        {
+            return;
+        }
+        this.isGameOver = true;
         this.stop();
-        const loadingScreen = new LoadingScreen(this.canvas.id);
+        const loadingScreen = new LoadingScreen(this.canvas.id, false, this.player.score, false);
         loadingScreen.start();
+    }
+    
+    checkWinCondition()
+    {
+        if (this.isVictory || this.isGameOver)
+        {
+            return;
+        }
+
+        if (this.player.score >= this.winScore)
+        {
+            this.isVictory = true;
+            this.stop();
+            const loadingScreen = new LoadingScreen(this.canvas.id, true, this.player.score, false);
+            loadingScreen.start();
+        }
     }
 }
 

@@ -47,6 +47,7 @@ class Button extends GameObject
         {
             if(this.text === "Start")
             {
+                this.game.stop();
                 const level = new Level(this.game.canvas.id);
                 level.start();
             }

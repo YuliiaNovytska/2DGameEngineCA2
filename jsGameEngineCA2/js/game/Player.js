@@ -3,7 +3,6 @@ import Renderer from "../engine/renderer.js";
 import Input from "../engine/input.js";
 import Physics from "../engine/physics.js";
 import Bullet from "./Bullet.js";
-import {Images} from "../engine/resources.js"
 
 class Player extends GameObject
 {
@@ -26,6 +25,7 @@ class Player extends GameObject
         this.tag = "player";
         this.score = 0;
         this.lives = 3;
+        this.damage = 1;
     }
 
     update(deltaTime)
@@ -93,8 +93,13 @@ class Player extends GameObject
         const bulletX = this.x + this.width / 2 - bulletWidth / 2;
         const bulletY = this.y;
         const bulletSpeed = 15;
+        let bulletColor = "white";
+        if(this.score >=120 || this.damage >= 2)
+        {
+            bulletColor = "green";
+        }
 
-        this.game.bullets.push(new Bullet(bulletX, bulletY, bulletWidth, bulletHeight, bulletSpeed));
+        this.game.bullets.push(new Bullet(bulletX, bulletY, bulletWidth, bulletHeight, bulletSpeed, bulletColor));
     }
 }
 export default Player

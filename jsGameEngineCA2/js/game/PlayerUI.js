@@ -13,11 +13,12 @@ class playerUI extends GameObject
         super(x, y);
         this.uiComp = new UI ("lives: 3", x, y);
         this.addComponent(this.uiComp);
+        this.winScore = 500;
     }
     update (deltaTime)
     {
         let player = this.game.gameObjects.filter((obj) => obj.tag == "player")[0];
-        this.uiComp.setText("Health: " + player.lives + " Score: " + player.score);
+        this.uiComp.setText("Health: " + player.lives + "   |  Score: " + player.score + "/" + this.winScore + "   |   Damage: " + player.damage);
         super.update(deltaTime);
     }
 }
