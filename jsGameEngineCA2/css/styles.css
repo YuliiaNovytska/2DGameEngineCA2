@@ -5,7 +5,7 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background-color: skyblue; /* Red background color */
+    background-color: gray; /* Red background color */
 }
 
 /* Add border to the canvas element */
