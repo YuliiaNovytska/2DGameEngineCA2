@@ -1,28 +1,38 @@
 // Create an Images object to hold the Image instances for the player and the enemy.
-const Images = {
-  //player: new Image(), // The Image instance for the player.
-  collectible: new Image(),// The Image instance for the enemy.
-  bomb: new Image(),
-  bigEnemy: new Image(),
-  smallEnemy: new Image(),
-  totem: new Image(),
-};
+const Images = 
+    {
+    collectible: new Image(),
+    bomb: new Image(),
+    bigEnemy: new Image(),
+    smallEnemy: new Image(),
+    totem: new Image(),
+    };
 
 // Create an AudioFiles object to hold the file paths of the audio resources.
-const AudioFiles = {
-  jump: './resources/audio/jump.mp3', // The file path of the jump sound.
-  collect: './resources/audio/collect.mp3', // The file path of the collect sound.
-  // Add more audio file paths as needed
-};
+const AudioFiles = 
+    {
+    coin: new Audio(),
+    bgm: new Audio(),
+    laser: new Audio(),
+    bomb: new Audio(),
+    totemCrack: new Audio(),
+    totemBreak: new Audio(),
+    monsterHurt: new Audio(),
+    };
 
-// Set the source of the player image.
-//Images.player.src = './resources/images/player/player.png'; // Update the image path
+AudioFiles.coin.src = './resources/audio/coin.mp3';
+AudioFiles.bgm.src = './resources/audio/bgm.mp3';
+AudioFiles.laser.src = './resources/audio/laser.mp3';
+AudioFiles.bomb.src = './resources/audio/bomb.mp3';
+AudioFiles.totemCrack.src = './resources/audio/totemCrack.mp3';
+AudioFiles.totemBreak.src = './resources/audio/totemBreak.mp3';
+AudioFiles.monsterHurt.src = './resources/audio/monsterHurt.mp3';
+
 Images.bomb.src = './resources/images/player/bomb.png';
-
-// Set the source of the enemy image.
-Images.smallEnemy.src = './resources/images/enemy/smallEnemy.png'; // Update the image path
+Images.smallEnemy.src = './resources/images/enemy/smallEnemy.png';
 Images.bigEnemy.src = './resources/images/enemy/bigEnemy.png';
 Images.collectible.src = "./resources/images/collectible/CoinSprite.png";
 Images.totem.src = "./resources/images/player/totem.png";
+
 // Export the Images and AudioFiles objects so they can be imported and used in other modules.
 export { Images, AudioFiles };

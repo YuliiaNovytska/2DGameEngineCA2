@@ -36,11 +36,11 @@ class Game {
       this.pause = true;
   }
 
-
-
-    hide(event) {
+    hide(event) 
+    {
         this.pause = !this.pause;
-        if (!this.pause) {
+        if (!this.pause) 
+        {
             this.lastFrameTime = performance.now();
         }
     }
@@ -62,13 +62,10 @@ class Game {
     // Update the last frame time.
     this.lastFrameTime = currentFrameTime;
 
-
-
     if (!this.isRunning) 
     {
         return;
     }
-
 
     // Update all game objects and the camera.
     if(this.lastFrameTime!=0)
